@@ -21,7 +21,7 @@ import io.ktor.server.websocket.*
 import io.ktor.websocket.*
 import kotlinx.coroutines.channels.consumeEach
 
-import ws.Hub
+
 import java.util.UUID
 
 fun Application.configureRouting() {
@@ -39,20 +39,5 @@ fun Application.configureRouting() {
     }
 
 
-    routing {
-        webSocket("/conexao") {
-            val id = UUID.randomUUID().toString().substring(0, 8)
-            println("[$id] Cliente conectado")
-            Hub.register(this)
 
-            try {
-                // Mantém a conexão viva, sem tratar mensagens
-                incoming.consumeEach { /* ignora mensagens */ }
-            } catch (_: Throwable) {
-            } finally {
-                Hub.unregister(this)
-                println("[$id] Cliente desconectado")
-            }
-        }
-    }
 }

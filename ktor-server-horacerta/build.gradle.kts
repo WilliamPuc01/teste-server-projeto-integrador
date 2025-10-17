@@ -8,7 +8,7 @@ group = "com.example"
 version = "0.0.1"
 
 application {
-    mainClass = "io.ktor.server.netty.EngineMain"
+    mainClass.set("com.horacerta.ApplicationKt")
 }
 
 dependencies {
@@ -39,4 +39,23 @@ dependencies {
   implementation("org.litote.kmongo:kmongo-coroutine:4.11.0")
     implementation("org.litote.kmongo:kmongo-serialization:4.11.0")
    implementation("org.litote.kmongo:kmongo-coroutine-serialization:4.11.0")
+
+
+    implementation("io.ktor:ktor-server-core-jvm:2.3.11")
+    implementation("io.ktor:ktor-server-netty-jvm:2.3.11")
+    implementation("io.ktor:ktor-server-content-negotiation-jvm:2.3.11")
+    implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.6.3")
+
+    // Driver Mongo Kotlin Coroutine
+
+
+
+
+    implementation("io.ktor:ktor-server-websockets-jvm:2.3.11")
+    implementation("io.ktor:ktor-serialization-kotlinx-json-jvm:2.3.11")
+
+
+    // MongoDB (Kotlin + coroutines)
+    implementation("org.mongodb:mongodb-driver-kotlin-coroutine:5.1.0")
+    implementation("org.mongodb:bson-kotlinx:5.1.0")
 }

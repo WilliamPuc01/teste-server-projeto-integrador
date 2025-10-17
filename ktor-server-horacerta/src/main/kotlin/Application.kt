@@ -1,63 +1,37 @@
-package com.horacerta
-
-import com.example.configureRouting
-import db.Mongo
-import io.ktor.serialization.kotlinx.json.json
-
-import io.ktor.server.application.*
+import data.mongo.MongoModule
+import data.repositories.EventRepository
+import features.hora.horaRoutesWithMongo
+import plugins.configureWebSockets
 import io.ktor.server.engine.*
 import io.ktor.server.netty.*
-import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
-import io.ktor.server.routing.routing
+import io.ktor.server.routing.*
+import java.io.BufferedReader
+import java.io.InputStreamReader
 
-import kotlinx.coroutines.runBlocking
-
-import ws.Hub
-import ws.medicationWebSocketRoutes
-
-
-/**
- * 🔹 Servidor Ktor completo em um único arquivo
- * - Aceita múltiplos clientes WebSocket
- * - Mantém rodando até digitar “desativar”
- */
 fun main() {
-    // Inicia o servidor embutido
-    val server = embeddedServer(
-        factory = Netty,
-        port = System.getenv("PORT")?.toInt() ?: 8080,
-        host = "0.0.0.0",
-        module = Application::module
-    )
+    // 1) Inicia Mongo
+    MongoModule.init()
+    val eventsRepo = EventRepository()
 
-    server.start(wait = false)
+    // 2) Sobe o WS
+    val engine = embeddedServer(Netty, port = 8080, host = "0.0.0.0") {
+        configureWebSockets()
+        routing {
+            horaRoutesWithMongo(eventsRepo)
+        }
+    }.start(wait = false)
 
-    println("Servidor Ktor ON → http://localhost:8080")
-    println("WebSocket → ws://localhost:8080/conexao")
-    println("Digite 'desativar' e pressione ENTER para encerrar.")
+    println("WS ON (Mongo): ws://localhost:8080/horacerta")
+    println("Digite 'desativar' para encerrar.")
 
-    // Loop do terminal (for(;;))
+    // 3) Desligar
+    val reader = BufferedReader(InputStreamReader(System.`in`))
     while (true) {
-        val line = readlnOrNull() ?: break
-        if (line.equals("desativar", ignoreCase = true)) {
-            println("Encerrando… avisando clientes e parando o servidor.")
-            runBlocking { Hub.closeAll() }
-            server.stop()
+        val line = reader.readLine() ?: break
+        if (line.trim().equals("desativar", ignoreCase = true)) {
+            engine.stop(gracePeriodMillis = 1200, timeoutMillis = 4000)
             println("Servidor desligado.")
             break
         }
     }
-}
-
-
-// 🔹 Configuração do servidor
-fun Application.module() {
-    install(ContentNegotiation) {json()}
-
-    Mongo.init()
-
-    routing {
-        medicationWebSocketRoutes()
-    }
-
 }
